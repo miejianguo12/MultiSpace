@@ -3,7 +3,7 @@ name: Build MultiSpace APK
 on:
   push:
     branches: [ "main", "master" ]
-  workflow_dispatch: # 允许你手动点击按钮触发
+  workflow_dispatch:
 
 jobs:
   build:
@@ -20,15 +20,11 @@ jobs:
         distribution: 'temurin'
         cache: gradle
 
-    - name: Setup Android SDK & NDK
-      uses: android-actions/setup-android@v3
-      
-    - name: Install specific NDK and CMake
+    # 核心修改：直接用命令行安装，避开官方 action 的路径问题
+    - name: Install NDK, CMake and accept licenses
       run: |
-        # 安装项目要求的 NDK 和 CMake 版本
-        sdkmanager --install "ndk;26.1.10909125" "cmake;3.22.1"
-        # 接受许可协议
-        yes | sdkmanager --licenses
+        echo "y" | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses
+        ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --install "ndk;26.1.10909125" "cmake;3.22.1" "platforms;android-34" "build-tools;34.0.0"
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
